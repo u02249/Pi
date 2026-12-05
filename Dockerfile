@@ -3,7 +3,7 @@ FROM node:24-bookworm-slim
 ENV NODE_ENV=production \
     HOME=/home/pi \
     PORT=8080 \
-    # Единый каталог браузеров для всех вариантов Playwright (node-cli, MCP, python).
+    # Единый каталог браузеров для MCP и скила pi-playwright.
     # Не в HOME — чтобы не зависеть от примонтированных томов.
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     # Debian 12 запрещает pip писать в системный python (PEP 668). В контейнере
@@ -40,7 +40,6 @@ RUN node /usr/local/lib/node_modules/@playwright/mcp/node_modules/playwright/cli
 # ── Python-библиотеки ────────────────────────────────────────────────────────
 RUN pip3 install --no-cache-dir \
         uv \
-        playwright \
         requests httpx beautifulsoup4 lxml readability-lxml markdownify html2text \
         pandas openpyxl pypdf pdfplumber python-docx python-pptx \
         pyyaml rich tqdm pillow imapclient \
@@ -57,9 +56,7 @@ USER pi
 RUN pi install npm:pi-playwright \
     && pi install npm:pi-web-access \
     # Chromium для скила pi-playwright (та же ревизия, что у MCP -> пропустится)
-    && node /home/pi/.pi/agent/npm/node_modules/playwright/cli.js install chromium \
-    # Chromium для Python-playwright (у него своя ревизия)
-    && python3 -m playwright install chromium
+    && node /home/pi/.pi/agent/npm/node_modules/playwright/cli.js install chromium
 
 # ── MCP-серверы ──────────────────────────────────────────────────────────────
 RUN printf '%s\n' \
@@ -77,5 +74,4 @@ RUN printf '%s\n' \
 
 EXPOSE 8080
 
-# Модель можно задать здесь: ..., "--model", "glm-5.4"
-ENTRYPOINT ["pi-web-ui", "--model", "glm-5.4", "--host", "0.0.0.0", "--port", "8080"]
+ENTRYPOINT ["pi-web-ui", "--host", "0.0.0.0", "--port", "8080", "--model", "zai/glm-5.4"]
