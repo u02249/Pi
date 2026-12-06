@@ -58,20 +58,23 @@ RUN pi install npm:pi-playwright \
     # Chromium для скила pi-playwright (та же ревизия, что у MCP -> пропустится)
     && node /home/pi/.pi/agent/npm/node_modules/playwright/cli.js install chromium
 
+COPY --chmod=755 pi-resume entrypoint.sh /usr/local/bin/
+
+
 # ── MCP-серверы ──────────────────────────────────────────────────────────────
-RUN printf '%s\n' \
-      '{', \
-      '  "$schema": "https://pi.dev/schemas/mcp.schema.json",', \
-      '  "mcpServers": {', \
-      '    "playwright": {', \
-      '      "command": "playwright-mcp",', \
-      '      "args": ["--headless", "--isolated", "--caps", "pdf", "--output-dir", "/workspace/.playwright"],', \
-      '      "description": "Browser automation: open pages, click, fill forms, snapshots, screenshots, PDFs, file downloads."', \
-      '    }', \
-      '  }', \
-      '}' \
-      > /home/pi/.pi/agent/mcp.json
+COPY <<'EOF' /home/pi/.pi/agent/mcp.json
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "playwright": {
+      "command": "playwright-mcp",
+      "args": ["--headless", "--isolated", "--caps", "pdf", "--output-dir", "/workspace/.playwright"],
+      "description": "Browser automation: open pages, click, fill forms, snapshots, screenshots, PDFs, file downloads."
+    }
+  }
+}
+EOF
 
 EXPOSE 8080
 
-ENTRYPOINT ["pi-web-ui", "--host", "0.0.0.0", "--port", "8080", "--model", "zai/glm-5.4"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
