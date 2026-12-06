@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
@@ -14,12 +15,9 @@ ENV NODE_ENV=production \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash ca-certificates git ripgrep curl jq wget unzip \
-        libatomic1 \  # <--- ИСПРАВЛЕНО: Добавлена библиотека для Playwright/Node \
-        # Python
+        libatomic1 \
         python3 python3-pip python3-venv \
-        # Почта: neomutt — IMAP/SMTP клиент, msmtp — отправка из скриптов
         neomutt msmtp \
-        # MD -> книги: pandoc (epub/fb2/docx/html; для PDF нужен движок типа wkhtmltopdf)
         pandoc \
     && rm -rf /var/lib/apt/lists/*
 
@@ -60,7 +58,6 @@ RUN pi install npm:pi-playwright \
     && node /home/pi/.pi/agent/npm/node_modules/playwright/cli.js install chromium
 
 COPY --chmod=755 pi-resume entrypoint.sh /usr/local/bin/
-
 
 # ── MCP-серверы ──────────────────────────────────────────────────────────────
 COPY <<'EOF' /home/pi/.pi/agent/mcp.json
