@@ -14,6 +14,7 @@ ENV NODE_ENV=production \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         bash ca-certificates git ripgrep curl jq wget unzip \
+        libatomic1 \  # <--- ИСПРАВЛЕНО: Добавлена библиотека для Playwright/Node
         # Python
         python3 python3-pip python3-venv \
         # Почта: neomutt — IMAP/SMTP клиент, msmtp — отправка из скриптов
