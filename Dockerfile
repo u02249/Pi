@@ -76,11 +76,20 @@ RUN pip3 install --no-cache-dir \
     imapclient \
     yt-dlp
 
+# ── Исправление прав npm ───────────────────────────────────────────
+USER root
+
+RUN mkdir -p /home/pi/.npm /home/pi/.pi/agent/npm \
+    && chown -R pi:pi /home/pi \
+    && chmod -R u+rwX /home/pi
+
 # ── Pi пакеты ──────────────────────────────────────────────────────
 USER pi
 
-RUN pi install npm:pi-playwright && \
-    pi install npm:pi-web-access
+ENV NPM_CONFIG_CACHE=/home/pi/.npm
+
+RUN pi install npm:pi-playwright --approve && \
+    pi install npm:pi-web-access --approve
 
 # ── MCP конфигурация ───────────────────────────────────────────────
 RUN printf '%s\n' \
