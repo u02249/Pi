@@ -1,4 +1,5 @@
 
+# syntax=docker/dockerfile:1
 FROM node:24-bookworm-slim
 
 ENV NODE_ENV=production \
