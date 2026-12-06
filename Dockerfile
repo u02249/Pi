@@ -111,8 +111,9 @@ RUN node /home/pi/.pi/agent/npm/node_modules/playwright/cli.js install chromium
 # ── Файлы запуска ──────────────────────────────────────────────────
 USER root
 
-COPY --chmod=755 pi-resume /usr/local/bin/pi-resume
-COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY pi-resume /usr/local/bin/pi-resume
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 755 /usr/local/bin/pi-resume /usr/local/bin/entrypoint.sh
 
 RUN chown -R pi:pi /home/pi/.pi /workspace
 
